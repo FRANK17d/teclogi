@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Empleados - TecnoSolutions</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/ui.js}"></script>
+</head>
+<body>
+    <div class="page-container">
+        <header class="page-header">
+            <div>
+                <p class="page-eyebrow">TecnoSolutions SAC</p>
+                <h1 class="page-title">Lista de Empleados</h1>
+                <p class="page-subtitle">Control y seguimiento del equipo en tiempo real.</p>
+            </div>
+            <a th:href="@{/empleados/nuevo}" class="btn primary">Nuevo Empleado</a>
+        </header>
+
+        <div th:if="${mensaje}" class="alert success">
+            <span th:text="${mensaje}"></span>
+            <button type="button" class="alert-close" data-close-alert aria-label="Cerrar notificación">×</button>
+        </div>
+
+        <div th:if="${#lists.isEmpty(empleados)}" class="panel empty-state">
+            <h2>Sin registros todavía</h2>
+            <p>Comienza creando el primer colaborador dentro de TecnoSolutions.</p>
+            <a th:href="@{/empleados/nuevo}" class="btn primary small">Crear empleado</a>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(empleados)}" class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">Empleados registrados</h2>
+                <span class="badge" th:text="${#lists.size(empleados)} + ' activos'">0 activos</span>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombres</th>
+                            <th>Apellidos</th>
+                            <th>Email</th>
+                            <th>Fecha de Ingreso</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="empleado : ${empleados}">
+                            <td th:text="${empleado.id}"></td>
+                            <td th:text="${empleado.nombres}"></td>
+                            <td th:text="${empleado.apellidos}"></td>
+                            <td th:text="${empleado.email}"></td>
+                            <td th:text="${#temporals.format(empleado.fechaIngreso, 'dd/MM/yyyy')}"></td>
+                            <td>
+                                <div class="table-actions">
+                                    <a th:href="@{/empleados/{id}(id=${empleado.id})}" class="btn info small">Ver</a>
+                                    <a th:href="@{/empleados/{id}/editar(id=${empleado.id})}" class="btn warning small">Editar</a>
+                                    <form th:action="@{/empleados/{id}/eliminar(id=${empleado.id})}" method="post" 
+                                          onsubmit="return confirm('¿Está seguro de eliminar este empleado?');">
+                                        <button type="submit" class="btn danger small">Eliminar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

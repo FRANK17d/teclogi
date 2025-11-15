@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${proyecto.id != null ? 'Editar Proyecto' : 'Nuevo Proyecto'}">Formulario de Proyecto - TecnoSolutions</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/ui.js}"></script>
+</head>
+<body>
+    <div class="page-container">
+        <header class="page-header">
+            <div>
+                <p class="page-eyebrow">Gestión de proyectos</p>
+                <h1 class="page-title" th:text="${proyecto.id != null ? 'Editar Proyecto' : 'Nuevo Proyecto'}">Formulario de Proyecto</h1>
+                <p class="page-subtitle">Vincula cada iniciativa con el colaborador responsable.</p>
+            </div>
+            <a th:href="${proyecto.empleado != null ? '/empleados/' + proyecto.empleado.id : '/empleados'}" class="btn ghost">Volver</a>
+        </header>
+        
+        <form th:action="@{/proyectos/guardar}" th:object="${proyecto}" method="post">
+            <input type="hidden" th:field="*{id}"/>
+            
+            <section class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Datos del Proyecto</h2>
+                </div>
+                <div class="form-grid two-columns">
+                    <div class="form-group">
+                        <label for="nombreProyecto" class="field-label">Nombre del Proyecto <span th:if="${proyecto.id == null}" class="required-marker">*</span></label>
+                        <input type="text" class="input-field" id="nombreProyecto" th:field="*{nombreProyecto}" 
+                               th:classappend="${#fields.hasErrors('nombreProyecto')} ? ' input-invalid' : ''" th:required="${proyecto.id == null}"/>
+                        <div th:if="${#fields.hasErrors('nombreProyecto')}" class="field-error">
+                            <span th:errors="*{nombreProyecto}"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cliente" class="field-label">Cliente <span th:if="${proyecto.id == null}" class="required-marker">*</span></label>
+                        <input type="text" class="input-field" id="cliente" th:field="*{cliente}" 
+                               th:classappend="${#fields.hasErrors('cliente')} ? ' input-invalid' : ''" th:required="${proyecto.id == null}"/>
+                        <div th:if="${#fields.hasErrors('cliente')}" class="field-error">
+                            <span th:errors="*{cliente}"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fechaAsignacion" class="field-label">Fecha de Asignación <span th:if="${proyecto.id == null}" class="required-marker">*</span></label>
+                        <input type="date" class="input-field" id="fechaAsignacion" th:field="*{fechaAsignacion}" 
+                               th:classappend="${#fields.hasErrors('fechaAsignacion')} ? ' input-invalid' : ''"/>
+                        <div th:if="${#fields.hasErrors('fechaAsignacion')}" class="field-error">
+                            <span th:errors="*{fechaAsignacion}"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="empleado" class="field-label">Empleado <span th:if="${proyecto.id == null}" class="required-marker">*</span></label>
+                        <select class="select-field" id="empleado" th:field="*{empleado}" 
+                                th:classappend="${#fields.hasErrors('empleado')} ? ' input-invalid' : ''" th:required="${proyecto.id == null}">
+                            <option value="">Seleccione un empleado...</option>
+                            <option th:each="emp : ${empleados}" 
+                                    th:value="${emp.id}" 
+                                    th:text="${emp.nombreCompleto}"
+                                    th:selected="${proyecto.empleado != null && proyecto.empleado.id == emp.id}">
+                            </option>
+                        </select>
+                        <div th:if="${#fields.hasErrors('empleado')}" class="field-error">
+                            <span th:errors="*{empleado}"></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <div class="action-bar full-width">
+                <a th:href="${proyecto.empleado != null ? '/empleados/' + proyecto.empleado.id : '/empleados'}" class="btn ghost">Cancelar</a>
+                <button type="submit" class="btn primary">Guardar</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
+

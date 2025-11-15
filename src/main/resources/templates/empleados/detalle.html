@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del Empleado - TecnoSolutions</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/ui.js}"></script>
+</head>
+<body>
+    <div class="page-container">
+        <header class="page-header">
+            <div>
+                <p class="page-eyebrow">TecnoSolutions SAC</p>
+                <h1 class="page-title">Detalle del Empleado</h1>
+                <p class="page-subtitle">Información completa del colaborador seleccionado.</p>
+            </div>
+            <a th:href="@{/empleados}" class="btn ghost">Volver a la lista</a>
+        </header>
+
+        <div th:if="${mensaje}" class="alert success">
+            <span th:text="${mensaje}"></span>
+            <button type="button" class="alert-close" data-close-alert aria-label="Cerrar notificación">×</button>
+        </div>
+        
+        <div th:if="${empleado}">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Información del Empleado</h2>
+                    <div class="table-actions">
+                        <a th:href="@{/empleados/{id}/editar(id=${empleado.id})}" class="btn warning small">Editar</a>
+                        <form th:action="@{/empleados/{id}/eliminar(id=${empleado.id})}" method="post" 
+                              onsubmit="return confirm('¿Está seguro de eliminar este empleado?');">
+                            <button type="submit" class="btn danger small">Eliminar</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <p class="info-label">ID</p>
+                        <p class="info-value" th:text="${empleado.id}"></p>
+                    </div>
+                    <div class="info-item">
+                        <p class="info-label">Nombres</p>
+                        <p class="info-value" th:text="${empleado.nombres}"></p>
+                    </div>
+                    <div class="info-item">
+                        <p class="info-label">Apellidos</p>
+                        <p class="info-value" th:text="${empleado.apellidos}"></p>
+                    </div>
+                    <div class="info-item">
+                        <p class="info-label">Email</p>
+                        <p class="info-value" th:text="${empleado.email}"></p>
+                    </div>
+                    <div class="info-item">
+                        <p class="info-label">Fecha de Ingreso</p>
+                        <p class="info-value" th:text="${#temporals.format(empleado.fechaIngreso, 'dd/MM/yyyy')}"></p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Información del Contrato</h2>
+                </div>
+                <div th:if="${empleado.contrato}">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <p class="info-label">Tipo de Contrato</p>
+                            <p class="info-value" th:text="${empleado.contrato.tipoContrato}"></p>
+                        </div>
+                        <div class="info-item">
+                            <p class="info-label">Salario</p>
+                            <p class="info-value">
+                                <span th:text="${#numbers.formatDecimal(empleado.contrato.salario, 0, 'POINT', 2, 'POINT')}"></span> S/.
+                            </p>
+                        </div>
+                        <div class="info-item">
+                            <p class="info-label">Fecha de Inicio</p>
+                            <p class="info-value" th:text="${#temporals.format(empleado.contrato.fechaInicio, 'dd/MM/yyyy')}"></p>
+                        </div>
+                        <div class="info-item">
+                            <p class="info-label">Fecha de Fin</p>
+                            <p class="info-value">
+                                <span th:if="${empleado.contrato.fechaFin}" 
+                                      th:text="${#temporals.format(empleado.contrato.fechaFin, 'dd/MM/yyyy')}"></span>
+                                <span th:unless="${empleado.contrato.fechaFin}" class="text-muted">No especificada</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div th:unless="${empleado.contrato}" class="alert warning">
+                    No hay contrato asociado a este empleado.
+                </div>
+            </div>
+            
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Proyectos Asignados</h2>
+                    <a th:href="@{/proyectos/nuevo(empleadoId=${empleado.id})}" class="btn primary small">Asignar Proyecto</a>
+                </div>
+                <div th:if="${#lists.isEmpty(proyectos)}" class="empty-state">
+                    <p>No hay proyectos asignados a este empleado.</p>
+                </div>
+                <div th:unless="${#lists.isEmpty(proyectos)}" class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre del Proyecto</th>
+                                <th>Cliente</th>
+                                <th>Fecha de Asignación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="proyecto : ${proyectos}">
+                                <td th:text="${proyecto.id}"></td>
+                                <td th:text="${proyecto.nombreProyecto}"></td>
+                                <td th:text="${proyecto.cliente}"></td>
+                                <td th:text="${#temporals.format(proyecto.fechaAsignacion, 'dd/MM/yyyy')}"></td>
+                                <td>
+                                    <div class="table-actions">
+                                        <a th:href="@{/proyectos/{id}/editar(id=${proyecto.id})}" class="btn warning small">Editar</a>
+                                        <form th:action="@{/proyectos/{id}/eliminar(id=${proyecto.id})}" method="post" 
+                                              onsubmit="return confirm('¿Está seguro de eliminar este proyecto?');">
+                                            <button type="submit" class="btn danger small">Eliminar</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
